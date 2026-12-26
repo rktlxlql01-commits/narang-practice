@@ -3,7 +3,11 @@ const TOKEN = 'narang-member', OPEN = 'narang-member-open', INNER = 'practice-se
 const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* 저장 불가 */ } } };
 const ss = { get: () => { try { return JSON.parse(sessionStorage.getItem(OPEN)); } catch { return null; } }, set: (v) => { try { v ? sessionStorage.setItem(OPEN, JSON.stringify(v)) : sessionStorage.removeItem(OPEN); } catch { /* 저장 불가 */ } } };
 const root = document.getElementById('gate');
-const draw = (...kids) => root.replaceChildren(el('main', { class: 'g gate' }, el('div', { class: 'box' }, el('p', { class: 'brand' }, '나랑에듀'), ...kids, el('p', { class: 'fine' }, '교육용 연습 사이트입니다. 실제 희망이음이 아니며 사회보장정보원과 관계없습니다.'))));
+const draw = (...kids) => root.replaceChildren(el('main', { class: 'g gate split' },
+  el('div', { class: 'side' }, el('p', { class: 'brand' }, '나랑에듀'), el('p', { class: 'name' }, '희망이음 ', el('br'), '연습 사이트'),
+    el('p', { class: 'what' }, '희망이음 업무 순서 그대로 입사 신고, 입소·퇴소 보고, 생계비 신청과 정산을 직접 눌러 보며 연습합니다.'),
+    el('p', { class: 'legal' }, '교육용 연습 사이트입니다. 실제 희망이음이 아니며 사회보장정보원과 관계없습니다.')),
+  el('div', { class: 'pane' }, el('div', { class: 'box' }, ...kids))));
 
 // 희망이음 로그인 화면에서 같은 번호·비밀번호인지 견줄 값. 비밀번호도, 서버에 보내는 값도 아니다.
 const mark = async (k) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('inner|' + k)))].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -34,24 +38,24 @@ const phoneBox = (v = '') => { const i = el('input', { type: 'tel', inputMode: '
 
 function showLogin(phone, msg) {
   const p = phoneBox(phone), w = el('input', { type: 'password', autocomplete: 'current-password', required: true });
-  draw(el('h1', {}, '희망이음 연습 사이트'), el('p', { class: 'muted' }, '수강생 로그인을 하면 연습 화면이 열립니다.'), el('p', { class: 'note' }, msg || ''),
+  draw(el('h1', {}, '수강생 로그인'), el('p', { class: 'muted' }, '가입한 휴대폰 번호와 비밀번호를 넣어 주세요.'), el('p', { class: 'note' }, msg || ''),
     form([field('휴대폰 번호', '', p), field('비밀번호', '', w)], '로그인', async () => {
       const k = await passKey(p.value, w.value), r = await ask('login', { phone: p.value, pass: k });
       if (r.ok) { await keepWho(p.value, k); ls.set(TOKEN, r.token); ls.set(INNER, null); return open(r); }
       if (TITLE[r.code] && !['net', 'error'].includes(r.code)) return void info(TITLE[r.code], r.msg);
       return r.msg;
     }),
-    el('div', { class: 'foot' }, '처음이신가요?', el('button', { onclick: () => showJoin() }, '회원가입 신청')),
+    el('div', { class: 'foot' }, '처음 오셨나요?', el('button', { onclick: () => showJoin() }, '회원가입')),
     el('p', { class: 'fine' }, '비밀번호를 잊으셨으면 나랑에듀로 연락해 주세요.'));
   (phone ? w : p).focus();
 }
 
 function showJoin() {
   const n = el('input', { autocomplete: 'name', maxLength: 20, required: true }), p = phoneBox(), w = el('input', { type: 'password', autocomplete: 'new-password', minLength: 6, required: true }), w2 = el('input', { type: 'password', autocomplete: 'new-password', required: true }), a = el('input', { type: 'checkbox' });
-  draw(el('h1', {}, '회원가입 신청'), el('p', { class: 'muted' }, '수강 신청할 때 쓴 이름과 휴대폰 번호를 그대로 적어 주세요. 수강생 명단과 맞으면 바로 이용할 수 있습니다.'),
+  draw(el('h1', {}, '회원가입'), el('p', { class: 'muted' }, '수강 신청할 때 쓴 이름과 휴대폰 번호를 그대로 적어 주세요. 수강생 명단과 맞으면 바로 이용할 수 있습니다.'),
     form([field('이름', '', n), field('휴대폰 번호', '(로그인할 때 아이디로 씁니다)', p), field('비밀번호', '(6자 이상)', w), field('비밀번호 한 번 더', '', w2),
       el('dl', { class: 'terms' }, el('dt', {}, '모으는 정보'), el('dd', {}, '이름, 휴대폰 번호, 비밀번호(알아볼 수 없게 바꿔 저장), 접속 시각'), el('dt', {}, '쓰는 곳'), el('dd', {}, '수강생인지 확인하고 수강기간 동안 연습 사이트를 열어 드리는 데만 씁니다.'), el('dt', {}, '보관 기간'), el('dd', {}, '연습 기간이 끝나고 90일이 지나면 지웁니다.'), el('dt', {}, '동의하지 않을 권리'), el('dd', {}, '동의하지 않으실 수 있지만, 그러면 연습 사이트를 이용할 수 없습니다.')),
-      el('label', { class: 'agree' }, a, '개인정보 수집·이용에 동의합니다')], '가입 신청하기', async () => {
+      el('label', { class: 'agree' }, a, '개인정보 수집·이용에 동의합니다')], '가입하기', async () => {
       if (!/^01\d{8,9}$/.test(digits(p.value))) return '휴대폰 번호를 정확히 입력해 주세요.';
       if (w.value.length < 6) return '비밀번호는 6자 이상으로 정해 주세요.';
       if (w.value !== w2.value) return '비밀번호 두 개가 서로 다릅니다.';
@@ -76,7 +80,7 @@ async function open(r) {
   ss.set({ key: r.key, name: r.name, end: r.end, at: r.at || Date.now() });
   root.remove(); window.__MEMBER = { id: who().id || '', check };
   document.head.append(el('style', {}, app.css));
-  document.body.prepend(el('div', { class: 'member-bar' }, el('b', {}, `${r.name} 님`), el('span', {}, `${kday(r.end)}까지 연습할 수 있습니다`), el('span', {}, '희망이음 로그인 화면에도 가입한 휴대폰 번호와 비밀번호를 넣으세요'), el('button', { onclick: () => logout() }, '회원 로그아웃')));
+  document.body.prepend(el('div', { class: 'member-bar' }, el('b', {}, `${r.name} 님`), el('span', {}, `${kday(r.end)}까지 연습할 수 있습니다`), el('button', { onclick: () => logout() }, '회원 로그아웃')));
   await import(URL.createObjectURL(new Blob([app.js], { type: 'text/javascript' })));
   setInterval(recheck, FRESH);
 }
