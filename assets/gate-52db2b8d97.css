@@ -1,0 +1,32 @@
+:root { --ink: #1c2b45; --navy: #1e3354; --blue: #2f5fb3; --line: #cfd8e6; --soft: #f3f6fb; --muted: #5b6980; --bad: #b3261e; --good: #1d7a46; --warn: #a65b00; }
+.g, .g * { box-sizing: border-box; }
+.g { font-family: 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', sans-serif; font-size: 17px; line-height: 1.55; color: var(--ink); min-height: 100vh; background: var(--soft); word-break: keep-all; }
+.g h1 { font-size: 27px; line-height: 1.35; margin: 0 0 6px; letter-spacing: -.02em; } .g h2 { font-size: 20px; margin: 0; }
+.g p { margin: 0; } .g .muted { color: var(--muted); font-size: 15px; }
+.g button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 8px 14px; }
+.g button:hover { border-color: var(--blue); } .g button:disabled { opacity: .55; cursor: default; }
+.g button.main { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; } .g button.main:hover:not(:disabled) { background: #234a8f; }
+.g button.link { border: 0; background: none; color: var(--blue); text-decoration: underline; padding: 4px; }
+.g :focus-visible { outline: 3px solid #8fb2ea; outline-offset: 2px; }
+.g input:not([type=checkbox]) { font: inherit; width: 100%; padding: 12px 14px; border: 1px solid #a9b7cc; border-radius: 8px; background: #fff; color: var(--ink); }
+.g .err { color: var(--bad); font-weight: 700; } .g .err:empty, .g .note:empty { display: none; }
+.gate { display: grid; place-items: center; padding: 32px 16px; }
+.gate .box { width: 100%; max-width: 460px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 32px; }
+.gate .brand { color: var(--blue); font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.gate form { display: grid; gap: 16px; margin-top: 24px; } .gate label.f { display: grid; gap: 6px; font-weight: 700; } .gate label.f small { font-weight: 400; color: var(--muted); font-size: 14px; }
+.gate .main { padding: 14px; font-size: 18px; } .gate .foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.gate .agree { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; } .gate .agree input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; }
+.gate .terms { background: var(--soft); border-radius: 8px; padding: 12px 14px; font-size: 14px; } .gate .terms dt { font-weight: 700; } .gate .terms dd { margin: 0 0 6px; }
+.gate .note { background: var(--soft); border-radius: 8px; padding: 16px; margin-top: 20px; } .gate .fine { margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
+.member-bar { font: 14px/1.4 'Malgun Gothic', '맑은 고딕', sans-serif; background: #1e3354; color: #fff; display: flex; gap: 6px 18px; align-items: center; padding: 6px 14px; flex-wrap: wrap; }
+.member-bar button { font: inherit; margin-left: auto; background: none; border: 1px solid #8ea3c4; color: #fff; border-radius: 5px; padding: 2px 10px; cursor: pointer; }
+.adm { padding: 28px 24px 60px; } .adm .in { max-width: 1240px; margin: 0 auto; } .adm .top { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; } .adm .top > :first-child { flex: 1; }
+.adm .tabs { display: flex; gap: 4px; margin: 22px 0 0; border-bottom: 2px solid var(--line); flex-wrap: wrap; } .adm .tabs button { border: 0; background: none; border-radius: 8px 8px 0 0; padding: 10px 16px; margin-bottom: -2px; border-bottom: 3px solid transparent; } .adm .tabs button[aria-selected=true] { font-weight: 700; color: var(--blue); border-bottom-color: var(--blue); }
+.adm .bar { display: flex; gap: 10px; align-items: center; padding: 16px 0; flex-wrap: wrap; } .adm .bar input { max-width: 280px; padding: 8px 12px; } .adm .bar .sp { flex: 1; }
+.adm .tw { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; } .adm table { width: 100%; border-collapse: collapse; font-size: 16px; } .adm th { text-align: left; background: #eaf0fa; font-size: 14px; } .adm th, .adm td { padding: 11px 12px; border-bottom: 1px solid #e4eaf3; vertical-align: middle; white-space: nowrap; } .adm tr:last-child td { border-bottom: 0; }
+.adm td small { display: block; color: var(--muted); font-size: 13px; } .adm td.act { white-space: normal; min-width: 170px; } .adm td.act button { padding: 5px 11px; font-size: 15px; margin: 3px 6px 3px 0; white-space: nowrap; } .adm .empty { padding: 44px; text-align: center; color: var(--muted); }
+.g .tag { display: inline-block; font-weight: 700; font-size: 14px; padding: 2px 9px; border-radius: 5px; background: #eef1f6; color: var(--muted); } .g .tag.good { background: #e2f3e9; color: var(--good); } .g .tag.warn { background: #fff0db; color: var(--warn); } .g .tag.bad { background: #fbe6e4; color: var(--bad); }
+.g dialog { border: 0; border-radius: 12px; padding: 26px; width: min(440px, 92vw); color: inherit; font: inherit; } .g dialog::backdrop { background: rgba(20, 32, 54, .45); } .g dialog form { display: grid; gap: 14px; } .g dialog .btns { display: flex; gap: 8px; justify-content: flex-end; } .g dialog p { white-space: pre-line; }
+@media (max-width: 480px) { .gate .box { padding: 24px 18px; } .g h1 { font-size: 23px; } .adm { padding: 20px 12px 40px; } }
+
+.g .busy { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 18px 28px; border-radius: 10px; background: #1b2b44; color: #fff; font-weight: 700; z-index: 5; }
