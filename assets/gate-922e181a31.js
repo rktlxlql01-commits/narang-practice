@@ -1,11 +1,22 @@
 import { ask, passKey, digits, dash, kday, el } from './common-2e048dcea8.js';
-const TOKEN = 'narang-member', OPEN = 'narang-member-open', INNER = 'practice-session', FRESH = 30 * 60000;
+const TOKEN = 'narang-member', OPEN = 'narang-member-open', INNER = 'practice-session', WHO = 'narang-member-who', FRESH = 30 * 60000;
 const ls = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* 저장 불가 */ } } };
 const ss = { get: () => { try { return JSON.parse(sessionStorage.getItem(OPEN)); } catch { return null; } }, set: (v) => { try { v ? sessionStorage.setItem(OPEN, JSON.stringify(v)) : sessionStorage.removeItem(OPEN); } catch { /* 저장 불가 */ } } };
 const root = document.getElementById('gate');
 const draw = (...kids) => root.replaceChildren(el('main', { class: 'g gate' }, el('div', { class: 'box' }, el('p', { class: 'brand' }, '나랑에듀'), ...kids, el('p', { class: 'fine' }, '교육용 연습 사이트입니다. 실제 희망이음이 아니며 사회보장정보원과 관계없습니다.'))));
 
-function logout(msg) { ls.set(TOKEN, null); ls.set(INNER, null); ss.set(null); if (msg) sessionStorage.setItem('gate-msg', msg); location.reload(); }
+// 희망이음 로그인 화면에서 같은 번호·비밀번호인지 견줄 값. 비밀번호도, 서버에 보내는 값도 아니다.
+const mark = async (k) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('inner|' + k)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+const who = () => { try { return JSON.parse(ls.get(WHO)) || {}; } catch { return {}; } };
+const keepWho = async (phone, k) => { ls.set(WHO, JSON.stringify({ id: digits(phone), mark: await mark(k) })); };
+async function check(id, pw) {
+  const w = who(), k = await passKey(id, pw);
+  if (w.id) return w.id === id && w.mark === await mark(k) ? '' : '휴대폰 번호 또는 비밀번호가 맞지 않습니다. 이 사이트에 로그인할 때 쓴 것과 똑같이 넣어 주세요.';
+  const r = await ask('login', { phone: id, pass: k }); // 이 기능이 생기기 전에 로그인해 둔 사람
+  if (!r.ok) return r.msg;
+  ls.set(TOKEN, r.token); await keepWho(id, k); window.__MEMBER.id = id; return '';
+}
+function logout(msg) { ls.set(TOKEN, null); ls.set(WHO, null); ls.set(INNER, null); ss.set(null); if (msg) sessionStorage.setItem('gate-msg', msg); location.reload(); }
 
 // 안내만 보여 주는 화면(승인 대기 · 기간 끝남 · 연결 안 됨)
 function info(title, msg, again) {
@@ -25,8 +36,8 @@ function showLogin(phone, msg) {
   const p = phoneBox(phone), w = el('input', { type: 'password', autocomplete: 'current-password', required: true });
   draw(el('h1', {}, '희망이음 연습 사이트'), el('p', { class: 'muted' }, '수강생 로그인을 하면 연습 화면이 열립니다.'), el('p', { class: 'note' }, msg || ''),
     form([field('휴대폰 번호', '', p), field('비밀번호', '', w)], '로그인', async () => {
-      const r = await ask('login', { phone: p.value, pass: await passKey(p.value, w.value) });
-      if (r.ok) { ls.set(TOKEN, r.token); ls.set(INNER, null); return open(r); }
+      const k = await passKey(p.value, w.value), r = await ask('login', { phone: p.value, pass: k });
+      if (r.ok) { await keepWho(p.value, k); ls.set(TOKEN, r.token); ls.set(INNER, null); return open(r); }
       if (TITLE[r.code] && !['net', 'error'].includes(r.code)) return void info(TITLE[r.code], r.msg);
       return r.msg;
     }),
@@ -63,9 +74,9 @@ async function open(r) {
     app = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12))));
   } catch { ss.set(null); return info(TITLE.net, '연습 화면을 불러오지 못했습니다. 새로고침(F5)한 뒤 다시 해 주세요.', () => location.reload()); }
   ss.set({ key: r.key, name: r.name, end: r.end, at: r.at || Date.now() });
-  root.remove();
+  root.remove(); window.__MEMBER = { id: who().id || '', check };
   document.head.append(el('style', {}, app.css));
-  document.body.prepend(el('div', { class: 'member-bar' }, el('b', {}, `${r.name} 님`), el('span', {}, `${kday(r.end)}까지 연습할 수 있습니다`), el('span', {}, '희망이음 로그인 화면에는 아이디 1, 비밀번호 1234'), el('button', { onclick: () => logout() }, '회원 로그아웃')));
+  document.body.prepend(el('div', { class: 'member-bar' }, el('b', {}, `${r.name} 님`), el('span', {}, `${kday(r.end)}까지 연습할 수 있습니다`), el('span', {}, '희망이음 로그인 화면에도 가입한 휴대폰 번호와 비밀번호를 넣으세요'), el('button', { onclick: () => logout() }, '회원 로그아웃')));
   await import(URL.createObjectURL(new Blob([app.js], { type: 'text/javascript' })));
   setInterval(recheck, FRESH);
 }
