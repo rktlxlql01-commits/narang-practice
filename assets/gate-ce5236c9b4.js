@@ -38,7 +38,7 @@ const phoneBox = (v = '') => { const i = el('input', { type: 'tel', inputMode: '
 
 function showLogin(phone, msg) {
   const p = phoneBox(phone), w = el('input', { type: 'password', autocomplete: 'current-password', required: true });
-  draw(el('h1', {}, '수강생 로그인'), el('p', { class: 'muted' }, '가입한 휴대폰 번호와 비밀번호를 넣어 주세요.'), el('p', { class: 'note' }, msg || ''),
+  draw(el('h1', {}, '수강생 로그인'), el('p', { class: 'muted' }, '가입한 휴대폰 번호와 비밀번호를 넣어 주세요.'), el('p', { class: 'note phone' }, '연습은 컴퓨터(노트북)에서 해 주세요. 휴대폰은 화면이 좁아 버튼이 잘려 보입니다. 가입은 휴대폰으로 하셔도 됩니다.'), el('p', { class: 'note' }, msg || ''),
     form([field('휴대폰 번호', '', p), field('비밀번호', '', w)], '로그인', async () => {
       const k = await passKey(p.value, w.value), r = await ask('login', { phone: p.value, pass: k });
       if (r.ok) { await keepWho(p.value, k); ls.set(TOKEN, r.token); ls.set(INNER, null); return open(r); }

@@ -28,6 +28,7 @@
 .gate .agree { display: flex; gap: 10px; align-items: center; font-weight: 700; cursor: pointer; } .gate .agree input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--blue); }
 .gate .terms { margin: 0; border-top: 1px solid #e3e8f0; padding-top: 18px; font-size: 15px; display: grid; grid-template-columns: 92px 1fr; gap: 6px 12px; } .gate .terms dt { font-weight: 700; } .gate .terms dd { margin: 0; color: var(--muted); }
 .gate .note { background: var(--soft); border-radius: 6px; padding: 16px 18px; margin-top: 20px; } .gate .fine { margin-top: 18px; font-size: 15px; color: var(--muted); }
+.gate .note.phone { display: none; } @media (max-width: 860px) { .gate .note.phone { display: block; } }
 /* 왼쪽 소개 + 오른쪽 입력 */
 .split { grid-template-columns: minmax(340px, 40%) 1fr; place-items: stretch; padding: 0; }
 .split .side { background: var(--navy); color: #fff; padding: 56px clamp(32px, 4vw, 72px); display: flex; flex-direction: column; }
