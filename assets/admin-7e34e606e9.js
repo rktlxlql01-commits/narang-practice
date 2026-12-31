@@ -1,7 +1,7 @@
 import { ask, passKey, dash, el } from './common-2e048dcea8.js';
 const root = document.getElementById('gate'), KEY = 'narang-admin';
 let token = sessionStorage.getItem(KEY), data = null, tab = 'wait', word = '';
-const TABS = { wait: ['승인 대기', (m) => m.status === '대기'], on: ['이용 중', (m) => m.status === '승인' && m.end >= data.today], end: ['기간 끝남', (m) => m.status === '승인' && m.end < data.today], off: ['거절·중지', (m) => ['거절', '중지'].includes(m.status)] };
+const TABS = { wait: ['승인 대기', (m) => m.status === '대기'], on: ['이용 중', (m) => m.status === '승인' && m.end >= data.today], end: ['기간 끝남', (m) => m.status === '승인' && m.end < data.today], off: ['거절·중지·환불', (m) => ['거절', '중지', '종료'].includes(m.status)] };
 const COLOR = { 일치: 'good', '이름 다름': 'warn', '번호 다름': 'warn', '기간 끝남': 'warn', 환불: 'bad', '명단에 없음': 'bad' };
 
 function login(msg = '') {
@@ -45,7 +45,7 @@ const ACTS = {
   승인: approve,
   거절: async (m) => { if (await dialog(`${m.name} 님 신청을 거절할까요?`, '본인이 다시 신청할 수는 있습니다.', '거절')) run('reject', [m.phone]); },
   중지: async (m) => { if (await dialog(`${m.name} 님을 중지할까요?`, '바로 이용할 수 없게 됩니다. 나중에 다시 풀 수 있습니다.', '중지')) run('stop', [m.phone]); },
-  다시풀기: (m) => (m.end ? run('resume', [m.phone]) : approve(m)),
+  다시풀기: (m) => (m.end && m.status !== '종료' ? run('resume', [m.phone]) : approve(m)),
   기간바꾸기: async (m) => { const end = await pickEnd(m, `${m.name} 님 종료일`, '직접 정하면 시트의 종료일자가 바뀌어도 따라가지 않습니다.'); if (end) run('end', [m.phone], { end }); },
   수강기간과같게: (m) => run('auto', [m.phone]),
   비밀번호초기화: async (m) => {
