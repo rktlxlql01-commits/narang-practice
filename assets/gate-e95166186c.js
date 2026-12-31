@@ -46,19 +46,32 @@ function showLogin(phone, msg) {
       return r.msg;
     }),
     el('div', { class: 'foot' }, '처음 오셨나요?', el('button', { onclick: () => showJoin() }, '회원가입')),
-    el('p', { class: 'fine' }, '비밀번호를 잊으셨으면 나랑에듀로 연락해 주세요.'));
+    el('p', { class: 'fine' }, '비밀번호를 잊으셨나요?', el('button', { class: 'link', onclick: () => showReset(p.value) }, '비밀번호 새로 정하기')));
   (phone ? w : p).focus();
 }
+
+// 비밀번호를 잊은 사람이 직접 새로 정한다. 가입할 때 쓴 이름과 번호가 맞아야 한다
+function showReset(phone) {
+  const n = el('input', { autocomplete: 'name', maxLength: 20, required: true }), p = phoneBox(phone), w = el('input', { type: 'password', autocomplete: 'new-password', minLength: 6, required: true }), w2 = el('input', { type: 'password', autocomplete: 'new-password', required: true });
+  draw(el('h1', {}, '비밀번호 새로 정하기'), el('p', { class: 'muted' }, '가입할 때 쓴 이름과 휴대폰 번호가 맞으면 바로 바뀝니다.'),
+    form([field('이름', '', n), field('휴대폰 번호', '', p), field('새 비밀번호', '(6자 이상)', w), field('새 비밀번호 한 번 더', '', w2)], '비밀번호 바꾸기', async () => {
+      const bad = passBad(p, w, w2); if (bad) return bad;
+      const r = await ask('reset', { name: n.value, phone: p.value, pass: await passKey(p.value, w.value) });
+      if (!r.ok) return r.msg;
+      showLogin(dash(p.value), '비밀번호를 바꿨습니다. 새 비밀번호로 로그인하세요.');
+    }),
+    el('div', { class: 'foot' }, '비밀번호가 생각나셨나요?', el('button', { onclick: () => showLogin(p.value) }, '로그인')));
+  n.focus();
+}
+const passBad = (p, w, w2) => !/^01\d{8,9}$/.test(digits(p.value)) ? '휴대폰 번호를 정확히 입력해 주세요.' : w.value.length < 6 ? '비밀번호는 6자 이상으로 정해 주세요.' : w.value !== w2.value ? '비밀번호 두 개가 서로 다릅니다.' : '';
 
 function showJoin() {
   const n = el('input', { autocomplete: 'name', maxLength: 20, required: true }), p = phoneBox(), w = el('input', { type: 'password', autocomplete: 'new-password', minLength: 6, required: true }), w2 = el('input', { type: 'password', autocomplete: 'new-password', required: true }), a = el('input', { type: 'checkbox' });
   draw(el('h1', {}, '회원가입'), el('p', { class: 'muted' }, '수강 신청할 때 쓴 이름과 휴대폰 번호를 그대로 적어 주세요. 수강생 명단과 맞으면 바로 이용할 수 있습니다.'),
     form([field('이름', '', n), field('휴대폰 번호', '(로그인할 때 아이디로 씁니다)', p), field('비밀번호', '(6자 이상)', w), field('비밀번호 한 번 더', '', w2),
-      el('dl', { class: 'terms' }, el('dt', {}, '모으는 정보'), el('dd', {}, '이름, 휴대폰 번호, 비밀번호(알아볼 수 없게 바꿔 저장), 접속 시각'), el('dt', {}, '쓰는 곳'), el('dd', {}, '수강생인지 확인하고 수강기간 동안 연습 사이트를 열어 드리는 데만 씁니다.'), el('dt', {}, '보관 기간'), el('dd', {}, '연습 기간이 끝나고 90일이 지나면 지웁니다.'), el('dt', {}, '동의하지 않을 권리'), el('dd', {}, '동의하지 않으실 수 있지만, 그러면 연습 사이트를 이용할 수 없습니다.')),
+      el('dl', { class: 'terms' }, el('dt', {}, '모으는 정보'), el('dd', {}, '이름, 휴대폰 번호, 비밀번호, 접속 시각'), el('dt', {}, '쓰는 곳'), el('dd', {}, '수강생 확인, 연습 사이트 이용'), el('dt', {}, '보관 기간'), el('dd', {}, '연습 기간이 끝나고 90일까지'), el('dt', {}, '동의 거부'), el('dd', {}, '동의하지 않으면 이용할 수 없습니다.')),
       el('label', { class: 'agree' }, a, '개인정보 수집·이용에 동의합니다')], '가입하기', async () => {
-      if (!/^01\d{8,9}$/.test(digits(p.value))) return '휴대폰 번호를 정확히 입력해 주세요.';
-      if (w.value.length < 6) return '비밀번호는 6자 이상으로 정해 주세요.';
-      if (w.value !== w2.value) return '비밀번호 두 개가 서로 다릅니다.';
+      const bad = passBad(p, w, w2); if (bad) return bad;
       if (!a.checked) return '개인정보 수집·이용에 동의해 주세요.';
       const r = await ask('signup', { name: n.value, phone: p.value, pass: await passKey(p.value, w.value), agree: true });
       if (!r.ok) return r.msg;
